@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>प्रयोग विधि — पेशी सूची तथा आदेश/फैसला सहायक</title>
+  <style>
+    :root{--maroon:#741c2b;--deep:#48101a;--gold:#d6a547;--ink:#32282a;--muted:#75696b;--paper:#fffdfa;--line:#e7ddd2;--soft:#f6f0e8;--green:#23743b;--shadow:0 18px 55px rgba(55,32,29,.14)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);background:linear-gradient(135deg,#f4eee7,#fff 50%,#f1e8dc);font:15px/1.75 "Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
+    a{color:inherit}
+    .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,var(--deep),var(--maroon) 65%,#9b3a4c);border-bottom:5px solid var(--gold)}
+    .hero:after{content:"";position:absolute;right:-80px;top:-150px;width:360px;height:360px;border:70px solid rgba(255,255,255,.06);border-radius:50%}
+    .hero-inner{position:relative;z-index:1;width:min(1080px,calc(100% - 32px));margin:auto;padding:42px 0 48px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;color:#f6d991;font-size:13px;font-weight:800;letter-spacing:.04em}
+    h1{max-width:780px;margin:0;font-size:clamp(28px,5vw,48px);line-height:1.22}
+    .lead{max-width:720px;margin:14px 0 24px;color:#f4e9e9;font-size:16px}
+    .back{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid rgba(255,255,255,.45);border-radius:9px;background:rgba(255,255,255,.1);font-weight:800;text-decoration:none}
+    .back:hover,.back:focus-visible{color:#37240e;background:#f5d988;outline:none}
+    .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px;width:min(1080px,calc(100% - 32px));margin:30px auto 56px;align-items:start}
+    .toc{position:sticky;top:18px;padding:16px;background:rgba(255,253,250,.9);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 32px rgba(55,32,29,.08);backdrop-filter:blur(8px)}
+    .toc strong{display:block;margin:0 0 8px;color:var(--maroon)}
+    .toc a{display:block;padding:7px 9px;border-radius:7px;color:#5f5355;text-decoration:none}
+    .toc a:hover,.toc a:focus-visible{color:var(--maroon);background:#f6ece7;outline:none}
+    main{display:grid;gap:20px}
+    .card{padding:24px 26px;background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+    h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--maroon);font-size:22px;line-height:1.35}
+    h3{margin:20px 0 8px;color:#4b3438;font-size:17px}
+    p{margin:8px 0}
+    ol,ul{margin:8px 0;padding-left:24px}
+    li+li{margin-top:8px}
+    .steps{display:grid;gap:11px;counter-reset:step;list-style:none;padding:0}
+    .steps li{position:relative;min-height:42px;padding:8px 10px 8px 52px;background:var(--soft);border-radius:10px}
+    .steps li:before{counter-increment:step;content:counter(step);position:absolute;left:10px;top:8px;display:grid;place-items:center;width:31px;height:31px;color:#fff;background:var(--maroon);border-radius:50%;font-weight:900}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .mini{padding:15px;background:var(--soft);border:1px solid #eadfd4;border-radius:11px}
+    .mini b{display:block;margin-bottom:4px;color:#57212a}
+    .mode{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+    .mode:last-child{border-bottom:0}
+    .mode strong{color:var(--maroon)}
+    .icons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+    .icon{display:grid;place-items:center;gap:6px;min-height:86px;padding:10px 5px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:11px;font-size:12px;font-weight:800}
+    .symbol{display:grid;place-items:center;width:34px;height:34px;color:#fff;background:var(--maroon);border-radius:50%;font-size:18px}
+    .tip{padding:13px 15px;border-left:4px solid var(--gold);background:#fff7df;border-radius:0 10px 10px 0}
+    code{padding:2px 6px;color:#61202b;background:#f5e9e8;border-radius:5px;font:600 .92em ui-monospace,SFMono-Regular,Consolas,monospace}
+    .ok{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:800}
+    footer{padding:20px;text-align:center;color:#7a6e70;font-size:13px}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.toc{position:static}.toc nav{display:flex;flex-wrap:wrap;gap:4px}.toc a{display:inline-block}.grid{grid-template-columns:1fr}.icons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:480px){.hero-inner{padding:30px 0 36px}.card{padding:20px 17px}.mode{grid-template-columns:1fr;gap:2px}.icons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">अदालती कार्य सहायक · प्रयोग निर्देशिका</p>
+      <h1>पेशी सूची, खोज तथा आदेश/फैसला तयार गर्ने सरल तरिका</h1>
+      <p class="lead">महिना र मिति छनोटदेखि attachment search, editable preview र TXT/DOCX download सम्मका मुख्य कामहरू यस पृष्ठमा संक्षेपमा दिइएका छन्।</p>
+      <a class="back" href="index.html">← मुख्य पृष्ठमा फर्कनुहोस्</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="विषयसूची">
+      <strong>यस पृष्ठमा</strong>
+      <nav>
+        <a href="#start">सुरु गर्ने तरिका</a>
+        <a href="#causelist">पेशी सूची हेर्ने</a>
+        <a href="#search">खोज सुविधा</a>
+        <a href="#output">Output बनाउने</a>
+        <a href="#order">आदेश/फैसला</a>
+        <a href="#sync">Realtime Sync</a>
+        <a href="#files">फाइल संरचना</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="card" id="start">
+        <h2><span aria-hidden="true">◉</span> सुरु गर्ने तरिका</h2>
+        <ol class="steps">
+          <li>ZIP फाइललाई एउटै folder मा पूर्ण रूपमा extract गर्नुहोस्।</li>
+          <li>Extract भएको folder भित्रको <code>index.html</code> खोल्नुहोस्।</li>
+          <li><code>file://</code> बाट खोल्दा browser ले folder अनुमति मागेमा “फाइल स्वतः खोज्नुहोस्” प्रयोग गरी सोही folder छान्नुहोस्।</li>
+        </ol>
+        <p class="tip">सामान्य local कामका लागि Internet आवश्यक पर्दैन। Firebase realtime sync प्रयोग गर्दा भने Internet चाहिन्छ।</p>
+      </section>
+
+      <section class="card" id="causelist">
+        <h2><span aria-hidden="true">▣</span> पेशी सूची हेर्ने</h2>
+        <div class="grid">
+          <div class="mini"><b>महिना</b><code>indexyyyymmdd.html</code> नाम भएका दैनिक फाइलका आधारमा उपलब्ध महिना देखिन्छन्।</div>
+          <div class="mini"><b>मिति</b>मिति छान्दा सम्बन्धित दैनिक webpage खुल्छ। मिति item दैनिक HTML सँग link गरिएको हुन्छ।</div>
+          <div class="mini"><b>ALL</b>छानिएको महिनाका सबै दैनिक मुख्य content कालक्रमअनुसार एउटै scrollable view मा देखिन्छ।</div>
+          <div class="mini"><b>नयाँ दैनिक फाइल</b>नयाँ filename लाई मुख्य <code>index.html</code> को sibling manifest मा link गरेपछि dropdown ले त्यसलाई चिन्छ।</div>
+        </div>
+      </section>
+
+      <section class="card" id="search">
+        <h2><span aria-hidden="true">⌕</span> खोज सुविधा</h2>
+        <div class="mode"><strong>सामान्य खोज</strong><span>दैनिक webpage का मुद्दा नम्बर, पक्ष, विषय वा अन्य visible content खोज्छ। नतिजा link खोल्दा matching text highlight हुन्छ।</span></div>
+        <div class="mode"><strong>Nepali normalizer</strong><span>Checked हुँदा रि/री/ऋ, श/ष/स, व/ब, नासिक्य अक्षर, नेपाली अंक र space का सामान्य भिन्नतालाई मिलाएर खोज्छ।</span></div>
+        <div class="mode"><strong>स्मार्ट सर्च</strong><span>Checked हुँदा <code>order/index.json</code> मा जोडिएका attachment files को content भित्र मात्र खोज्छ। TXT नतिजा खुल्दा match highlight हुन्छ।</span></div>
+      </section>
+
+      <section class="card" id="output">
+        <h2><span aria-hidden="true">⇩</span> Filter तथा Output</h2>
+        <ul>
+          <li>Input table paste गरेपछि judge वा आवश्यक filter छान्नुहोस्।</li>
+          <li>Output मा छानिएको judge सँग सम्बन्धित आवश्यक विवरण मात्र राखिन्छ।</li>
+          <li>अन्तिम column मा “हेर्न नभ्याइने” वा “स्थगित” भए त्यस्तो row output मा समावेश हुँदैन।</li>
+          <li>आवश्यकतानुसार HTML/TXT/DOCX तथा index JSON download प्रयोग गर्नुहोस्।</li>
+        </ul>
+      </section>
+
+      <section class="card" id="order">
+        <h2><span aria-hidden="true">✎</span> नेपाली अदालती आदेश/फैसला</h2>
+        <ol class="steps">
+          <li>दैनिक table मा सम्बन्धित row को “आदेश बनाउनुहोस्” खोल्नुहोस्।</li>
+          <li>कागजातको प्रकार र पक्षहरूको हैसियत जाँच्नुहोस्। श्रीमान्, मुद्दा नम्बर, मिति र पक्षको नाम source row बाट स्वतः आउँछन्।</li>
+          <li>तलको preview भित्र नै आदेश वा फैसलाको व्यहोरा सिधै लेख्नुहोस् वा paste गर्नुहोस्।</li>
+        </ol>
+
+        <h3>Reverse विकल्प</h3>
+        <div class="mode"><strong>सामान्य</strong><span>पक्षको नाम र हैसियत दुवै source अनुसार यथावत् रहन्छ।</span></div>
+        <div class="mode"><strong>Partial reverse</strong><span>पक्षको <b>नाम मात्र</b> आपसमा साटिन्छ; वादी/प्रतिवादी वा अन्य हैसियत यथावत् रहन्छ।</span></div>
+        <div class="mode"><strong>Full reverse</strong><span>पक्षको <b>नाम र हैसियत दुवै</b> आपसमा साटिन्छन्।</span></div>
+
+        <h3>Floating icon हरू</h3>
+        <div class="icons" aria-label="उपलब्ध कार्य">
+          <div class="icon"><span class="symbol">▣</span>Save</div>
+          <div class="icon"><span class="symbol">⧉</span>Copy</div>
+          <div class="icon"><span class="symbol">T</span>TXT</div>
+          <div class="icon"><span class="symbol">W</span>DOCX</div>
+          <div class="icon"><span class="symbol">▤</span>Print</div>
+        </div>
+        <p><span class="ok">✓ हरियो tick</span> देखिएमा सम्बन्धित Save, Copy, Download वा Print कार्य सफल भएको बुझिन्छ; अतिरिक्त written notice देखाइँदैन।</p>
+      </section>
+
+      <section class="card" id="sync">
+        <h2><span aria-hidden="true">↻</span> Firebase Realtime Sync</h2>
+        <ol class="steps">
+          <li>बायाँ तलको “Realtime Sync” button खोल्नुहोस्। पहिलो device मा “नयाँ code” थिच्नुहोस्।</li>
+          <li>देखिएको ३-अङ्कको code अर्को device मा राखेर “Connect” थिच्नुहोस्।</li>
+          <li>अब main form का text/select/checkbox values, filtered output preview तथा प्रत्येक मुद्दाको editable आदेश/फैसला preview realtime sync हुन्छन्।</li>
+          <li>काम सकिएपछि “Disconnect” थिच्नुहोस्। पछिल्लो code यही browser मा मात्र सम्झिइन्छ।</li>
+        </ol>
+        <div class="grid">
+          <div class="mini"><b>Case-wise preview</b>हरेक “आदेश बनाउनुहोस्” row को preview छुट्टै key मा राखिन्छ; एउटा मुद्दाको व्यहोरा अर्को मुद्दामा मिसिँदैन।</div>
+          <div class="mini"><b>Offline fallback</b>Firebase वा network उपलब्ध नभए local editing, Save, Copy र downloads पुरानै तरिकाले चलिरहन्छन्।</div>
+          <div class="mini"><b>File upload</b>Browser security का कारण selected local file का bytes sync हुँदैनन्। File बाट पढिएको source text भने form state सँग sync हुन्छ।</div>
+          <div class="mini"><b>Last-write wins</b>दुवै device मा एउटै field एकैपटक बदल्दा अन्तिम Firebase update देखाइन्छ।</div>
+        </div>
+        <p class="tip">यो login-विहीन code-based sync हो। Sync code विश्वासिलो व्यक्तिसँग मात्र बाँड्नुहोस् र Firebase Realtime Database rules उपयुक्त राख्नुहोस्।</p>
+      </section>
+
+      <section class="card" id="files">
+        <h2><span aria-hidden="true">⌂</span> आवश्यक फाइल संरचना</h2>
+        <ul>
+          <li>दैनिक फाइल: <code>indexyyyymmdd.html</code></li>
+          <li>Attachment manifest: <code>order/index.json</code></li>
+          <li>Realtime sync: <code>firebase-sync.js</code> र <code>firebase-sync.css</code></li>
+          <li>Attachment path मा forward slash (<code>/</code>) र backward slash (<code>\</code>) दुवै स्वीकार हुन्छन्।</li>
+          <li>एउटै JSON को duplicate copy नराख्नुहोस्; मुख्य <code>order/index.json</code> मात्र प्रयोग गर्नुहोस्।</li>
+          <li>Folder वा filename परिवर्तन गर्दा JSON र HTML मा रहेको relative link पनि मिलाउनुहोस्।</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>पेशी सूची तथा नेपाली अदालती आदेश/फैसला सहायक · Local-first तथा Firebase realtime sync</footer>
+</body>
+</html>
